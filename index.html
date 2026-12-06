@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="QR Shield AI — AI-assisted fake QR code detection system. Check suspicious payment QR codes on-device before you pay." />
+  <title>QR Shield AI — Check the QR Before You Pay</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <!-- Client-side QR decoder (jsQR) via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js" defer></script>
+  <!-- Optional QR code renderer for sample QR visual previews via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#scanner" data-i18n="a11y.skipToScanner">Skip to QR scanner</a>
+
+  <!-- Sticky Header -->
+  <header class="site-header" role="banner">
+    <div class="container header-inner">
+      <a href="#hero" class="brand" aria-label="QR Shield AI Home">
+        <span class="brand-icon" aria-hidden="true">
+          <!-- Shield-check icon -->
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <path d="m9 12 2 2 4-4" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">QR Shield <span class="brand-ai">AI</span></span>
+        </span>
+      </a>
+
+      <nav class="main-nav" aria-label="Primary Navigation">
+        <a href="#how-it-works" class="nav-link" data-i18n="nav.howItWorks">How It Works</a>
+        <a href="#scanner" class="nav-link" data-i18n="nav.scanner">Scanner</a>
+        <a href="#awareness" class="nav-link" data-i18n="nav.awareness">Fraud Tips</a>
+        <a href="#history" class="nav-link" data-i18n="nav.history">History</a>
+        <a href="#about" class="nav-link" data-i18n="nav.about">About</a>
+      </nav>
+
+      <div class="header-actions">
+        <!-- Language Toggle: always visible on mobile and desktop -->
+        <div class="lang-toggle" role="group" aria-label="Language toggle">
+          <button type="button" id="lang-en" class="lang-btn active" data-lang="en" aria-pressed="true">EN</button>
+          <button type="button" id="lang-hi" class="lang-btn" data-lang="hi" aria-pressed="false">हिंदी</button>
+        </div>
+        <button type="button" id="mobile-menu-btn" class="mobile-menu-btn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobile-nav">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile Navigation" hidden>
+      <a href="#how-it-works" class="mobile-nav-link" data-i18n="nav.howItWorks">How It Works</a>
+      <a href="#scanner" class="mobile-nav-link" data-i18n="nav.scanner">Scanner</a>
+      <a href="#awareness" class="mobile-nav-link" data-i18n="nav.awareness">Fraud Tips</a>
+      <a href="#history" class="mobile-nav-link" data-i18n="nav.history">History</a>
+      <a href="#impact" class="mobile-nav-link" data-i18n="nav.impact">Impact</a>
+      <a href="#about" class="mobile-nav-link" data-i18n="nav.about">About</a>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <!-- Task 2: Hero Section -->
+    <section id="hero" class="hero-section">
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <div class="hero-badges">
+            <span class="hackathon-tag">
+              <span class="pulse-dot" aria-hidden="true"></span>
+              <span data-i18n="hero.tag">AI Innovation</span>
+            </span>
+            <span class="privacy-pill" data-i18n="hero.privacyPill">100% On-Device Processing</span>
+          </div>
+
+          <h1 class="hero-title" data-i18n="hero.headline">Check the QR before you pay.</h1>
+          <p class="hero-subtitle" data-i18n="hero.subheadline">AI-powered fake QR code detection</p>
+          <p class="hero-desc" data-i18n="hero.description">
+            Inspect payment QR codes for tampered links, personal-account mismatches, and common scam patterns before sending money — directly in your browser.
+          </p>
+
+          <div class="hero-cta">
+            <a href="#scanner" id="hero-scan-btn" class="btn btn-primary btn-lg">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+                <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+                <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+                <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+                <rect x="7" y="7" width="10" height="10" rx="1" />
+              </svg>
+              <span data-i18n="hero.primaryBtn">Scan a QR code</span>
+            </a>
+            <a href="#how-it-works" class="btn btn-secondary btn-lg">
+              <span data-i18n="hero.secondaryBtn">How it works</span>
+            </a>
+          </div>
+
+          <p class="hero-disclaimer" role="note">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="8" x2="12" y2="12" />
+              <line x1="12" y1="16" x2="12.01" y2="16" />
+            </svg>
+            <span data-i18n="disclaimer.standing">A valid payment address can still belong to a fraudster. Always confirm the payee name with the merchant.</span>
+          </p>
+        </div>
+
+        <!-- Visual Hero Card (SecQR-inspired preview) -->
+        <div class="hero-visual" aria-hidden="true">
+          <div class="preview-card">
+            <div class="preview-header">
+              <span class="preview-dot red"></span>
+              <span class="preview-dot amber"></span>
+              <span class="preview-dot green"></span>
+              <span class="preview-label">QR Shield Inspector</span>
+            </div>
+            <div class="preview-qr-frame">
+              <div class="scan-laser"></div>
+              <svg viewBox="0 0 120 120" width="110" height="110" class="preview-qr-svg">
+                <rect x="8" y="8" width="32" height="32" rx="4" fill="none" stroke="#38bdf8" stroke-width="4" />
+                <rect x="16" y="16" width="16" height="16" rx="2" fill="#38bdf8" />
+                <rect x="80" y="8" width="32" height="32" rx="4" fill="none" stroke="#38bdf8" stroke-width="4" />
+                <rect x="88" y="16" width="16" height="16" rx="2" fill="#38bdf8" />
+                <rect x="8" y="80" width="32" height="32" rx="4" fill="none" stroke="#38bdf8" stroke-width="4" />
+                <rect x="16" y="88" width="16" height="16" rx="2" fill="#38bdf8" />
+                <rect x="52" y="14" width="10" height="10" fill="#94a3b8" />
+                <rect x="52" y="34" width="16" height="10" fill="#94a3b8" />
+                <rect x="14" y="52" width="12" height="12" fill="#94a3b8" />
+                <rect x="38" y="52" width="18" height="12" fill="#38bdf8" />
+                <rect x="64" y="52" width="14" height="14" fill="#94a3b8" />
+                <rect x="88" y="52" width="20" height="12" fill="#94a3b8" />
+                <rect x="52" y="76" width="16" height="12" fill="#38bdf8" />
+                <rect x="80" y="80" width="14" height="14" fill="#94a3b8" />
+                <rect x="98" y="96" width="14" height="14" fill="#38bdf8" />
+                <rect x="52" y="98" width="18" height="12" fill="#94a3b8" />
+              </svg>
+            </div>
+            <div class="preview-badges-row">
+              <span class="verdict-pill verdict-no-obvious-risk" data-i18n="badges.noObviousRisk">No obvious risk</span>
+              <span class="verdict-pill verdict-unverified" data-i18n="badges.unverified">Unverified</span>
+              <span class="verdict-pill verdict-suspicious" data-i18n="badges.suspicious">Suspicious</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Task 3: How It Works Section -->
+    <section id="how-it-works" class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title" data-i18n="howItWorks.title">How It Works</h2>
+          <p class="section-subtitle" data-i18n="howItWorks.subtitle">Three quick steps on your device before you confirm a payment</p>
+        </div>
+
+        <div class="steps-flow">
+          <!-- Step 1 -->
+          <article class="step-card">
+            <div class="step-number">01</div>
+            <div class="step-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                <circle cx="12" cy="13" r="4" />
+              </svg>
+            </div>
+            <h3 class="step-title" data-i18n="howItWorks.step1Title">Scan QR code</h3>
+            <p class="step-desc" data-i18n="howItWorks.step1Desc">Upload a QR image from your gallery or scan directly with your camera. Nothing is uploaded to any server.</p>
+          </article>
+
+          <div class="flow-arrow" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="5" y1="12" x2="19" y2="12" />
+              <polyline points="12 5 19 12 12 19" />
+            </svg>
+          </div>
+
+          <!-- Step 2 -->
+          <article class="step-card">
+            <div class="step-number">02</div>
+            <div class="step-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                <path d="M11 8v6M8 11h6" />
+              </svg>
+            </div>
+            <h3 class="step-title" data-i18n="howItWorks.step2Title">QR analysis</h3>
+            <p class="step-desc" data-i18n="howItWorks.step2Desc">Decode contents, extract payment fields, check for suspicious links or unusual content, and compare merchant details against available reference data.</p>
+          </article>
+
+          <div class="flow-arrow" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="5" y1="12" x2="19" y2="12" />
+              <polyline points="12 5 19 12 12 19" />
+            </svg>
+          </div>
+
+          <!-- Step 3 -->
+          <article class="step-card">
+            <div class="step-number">03</div>
+            <div class="step-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
+            </div>
+            <h3 class="step-title" data-i18n="howItWorks.step3Title">Security assessment</h3>
+            <p class="step-desc" data-i18n="howItWorks.step3Desc">Evaluate security signals and show "No obvious risk detected", "Unverified merchant", or "Suspicious" with simple explanations.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Task 4: QR Scanner Section -->
+    <section id="scanner" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title" data-i18n="scanner.title">QR Code Scanner</h2>
+          <p class="section-subtitle" data-i18n="scanner.subtitle">Scan with your camera, upload an image, or try a sample QR payload</p>
+        </div>
+
+        <div class="scanner-grid">
+          <!-- Left: Camera & Upload Controls -->
+          <div class="card scanner-card">
+            <div class="scanner-tabs" role="tablist" aria-label="QR input method">
+              <button type="button" id="tab-upload" class="tab-btn active" role="tab" aria-selected="true" aria-controls="panel-upload" data-i18n="scanner.tabUpload">Upload Image</button>
+              <button type="button" id="tab-camera" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-camera" data-i18n="scanner.tabCamera">Use Camera</button>
+            </div>
+
+            <!-- Upload Panel -->
+            <div id="panel-upload" class="scanner-panel" role="tabpanel" aria-labelledby="tab-upload">
+              <div id="drop-zone" class="drop-zone" tabindex="0" role="button" aria-label="Upload QR code image or drop file here">
+                <input type="file" id="qr-file-input" accept="image/*" class="sr-only" />
+                <svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="17 8 12 3 7 8" />
+                  <line x1="12" y1="3" x2="12" y2="15" />
+                </svg>
+                <p class="drop-title" data-i18n="scanner.dropTitle">Tap to upload or drag &amp; drop a QR image</p>
+                <p class="drop-hint" data-i18n="scanner.dropHint">PNG, JPG, WebP — decoded locally with jsQR</p>
+                <span class="btn btn-secondary btn-sm" data-i18n="scanner.chooseFile">Choose Image</span>
+              </div>
+
+              <div id="uploaded-preview-wrap" class="uploaded-preview-wrap" hidden>
+                <img id="uploaded-preview-img" alt="Uploaded QR code preview" />
+              </div>
+            </div>
+
+            <!-- Camera Panel -->
+            <div id="panel-camera" class="scanner-panel" role="tabpanel" aria-labelledby="tab-camera" hidden>
+              <div class="camera-box">
+                <video id="camera-video" playsinline muted aria-label="Live camera preview for QR scanning"></video>
+                <div class="camera-overlay" aria-hidden="true">
+                  <div class="camera-reticle"></div>
+                </div>
+                <div id="camera-placeholder" class="camera-placeholder">
+                  <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                    <circle cx="12" cy="13" r="4" />
+                  </svg>
+                  <p data-i18n="scanner.cameraReady">Camera is off. Tap Start Camera to scan a QR code.</p>
+                </div>
+              </div>
+              <div class="camera-controls">
+                <button type="button" id="start-camera-btn" class="btn btn-primary">
+                  <span data-i18n="scanner.startCamera">Start Camera</span>
+                </button>
+                <button type="button" id="stop-camera-btn" class="btn btn-secondary" hidden>
+                  <span data-i18n="scanner.stopCamera">Stop Camera</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Hidden canvas for jsQR frame processing -->
+            <canvas id="qr-canvas" hidden></canvas>
+
+            <!-- Scanner Error / Status Alert -->
+            <div id="scanner-status" class="alert-box" role="alert" aria-live="polite" hidden></div>
+
+            <!-- Manual / Raw QR Text Inspection helper -->
+            <details class="manual-input-details">
+              <summary data-i18n="scanner.manualToggle">Or paste a QR link / text directly to inspect</summary>
+              <form id="manual-qr-form" class="manual-qr-form">
+                <label for="manual-qr-input" class="sr-only" data-i18n="scanner.manualLabel">QR payload text</label>
+                <input type="text" id="manual-qr-input" class="text-input" placeholder="upi://pay?pa=...&pn=... or https://..." />
+                <button type="submit" class="btn btn-secondary btn-sm" data-i18n="scanner.inspectBtn">Inspect</button>
+              </form>
+            </details>
+          </div>
+
+          <!-- Right: Try Sample QR Panel -->
+          <div class="card samples-card">
+            <div class="samples-header">
+              <div>
+                <h3 class="card-title" data-i18n="samples.title">Try sample QR</h3>
+                <p class="card-subtitle" data-i18n="samples.subtitle">Test 3 realistic scenarios in one click — no camera needed</p>
+              </div>
+              <button type="button" id="try-sample-random-btn" class="btn btn-outline btn-sm" data-i18n="samples.quickBtn">Try sample QR</button>
+            </div>
+
+            <div class="sample-list">
+              <!-- Sample 1: Clean (No obvious risk) -->
+              <button type="button" class="sample-btn" data-sample="clean">
+                <div class="sample-qr-thumb" id="thumb-clean" aria-hidden="true"></div>
+                <div class="sample-info">
+                  <div class="sample-top">
+                    <span class="sample-name" data-i18n="samples.cleanTitle">FreshMart Grocery</span>
+                    <span class="verdict-pill verdict-no-obvious-risk" data-i18n="badges.noObviousRisk">No obvious risk</span>
+                  </div>
+                  <p class="sample-desc" data-i18n="samples.cleanDesc">Matches trusted reference merchant, ₹245 bill, valid UPI format.</p>
+                </div>
+              </button>
+
+              <!-- Sample 2: Suspicious -->
+              <button type="button" class="sample-btn" data-sample="suspicious">
+                <div class="sample-qr-thumb" id="thumb-suspicious" aria-hidden="true"></div>
+                <div class="sample-info">
+                  <div class="sample-top">
+                    <span class="sample-name" data-i18n="samples.suspiciousTitle">Cafe Aroma (Tampered QR)</span>
+                    <span class="verdict-pill verdict-suspicious" data-i18n="badges.suspicious">Suspicious</span>
+                  </div>
+                  <p class="sample-desc" data-i18n="samples.suspiciousDesc">Personal account mismatch, high pre-filled ₹14,500, and fake refund/PIN text.</p>
+                </div>
+              </button>
+
+              <!-- Sample 3: Unverified -->
+              <button type="button" class="sample-btn" data-sample="unverified">
+                <div class="sample-qr-thumb" id="thumb-unverified" aria-hidden="true"></div>
+                <div class="sample-info">
+                  <div class="sample-top">
+                    <span class="sample-name" data-i18n="samples.unverifiedTitle">Sharma Tea Stall</span>
+                    <span class="verdict-pill verdict-unverified" data-i18n="badges.unverified">Unverified</span>
+                  </div>
+                  <p class="sample-desc" data-i18n="samples.unverifiedDesc">Valid UPI format with no red flags, but not found in reference merchant data.</p>
+                </div>
+              </button>
+            </div>
+
+            <!-- Optional AI API Hook Settings -->
+            <details class="ai-hook-details">
+              <summary data-i18n="ai.hookToggle">Optional: Connect LLM API for richer explanations (Offline by default)</summary>
+              <div class="ai-hook-body">
+                <p class="ai-hook-note" data-i18n="ai.hookNote">
+                  Core detection runs 100% locally using rules. By default, explanations use an offline template AI engine. Optionally provide an OpenAI-compatible endpoint if you want live LLM phrasing (with automatic offline fallback).
+                </p>
+                <div class="ai-hook-fields">
+                  <label class="field-label">
+                    <span data-i18n="ai.endpointLabel">Endpoint URL (optional)</span>
+                    <input type="url" id="ai-endpoint-input" class="text-input" placeholder="https://api.openai.com/v1/chat/completions" />
+                  </label>
+                  <label class="field-label">
+                    <span data-i18n="ai.keyLabel">API Key (kept in memory only)</span>
+                    <input type="password" id="ai-key-input" class="text-input" placeholder="sk-..." autocomplete="off" />
+                  </label>
+                  <label class="field-label">
+                    <span data-i18n="ai.modelLabel">Model</span>
+                    <input type="text" id="ai-model-input" class="text-input" value="gpt-4o-mini" />
+                  </label>
+                  <button type="button" id="ai-save-btn" class="btn btn-secondary btn-sm" data-i18n="ai.saveHook">Apply AI Settings</button>
+                  <span id="ai-hook-status" class="muted-small" aria-live="polite"></span>
+                </div>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Task 5, 6, 7, 8, 9: Result Section -->
+    <section id="result" class="section" aria-live="polite">
+      <div class="container">
+        <!-- Empty state before first scan -->
+        <div id="result-empty" class="card result-empty">
+          <div class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.75">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+          </div>
+          <h2 class="empty-title" data-i18n="result.emptyTitle">No QR scanned yet</h2>
+          <p class="empty-desc" data-i18n="result.emptyDesc">Scan a QR code, upload an image, or pick a sample QR above to inspect its payment fields, risk signals, and merchant status.</p>
+          <a href="#scanner" class="btn btn-primary" data-i18n="result.emptyCta">Go to Scanner</a>
+        </div>
+
+        <!-- Active Result View -->
+        <div id="result-content" class="result-wrapper" hidden>
+          <!-- Verdict Banner -->
+          <div id="verdict-banner" class="card verdict-banner verdict-state-unverified">
+            <div class="verdict-main">
+              <div class="verdict-icon-wrap" id="verdict-icon-wrap" aria-hidden="true"></div>
+              <div>
+                <div class="verdict-badge-line">
+                  <span id="verdict-badge" class="verdict-pill">Unverified</span>
+                  <span id="payload-type-pill" class="type-pill">UPI Link</span>
+                </div>
+                <h2 id="verdict-title" class="verdict-title">Unverified merchant</h2>
+                <p id="verdict-subtext" class="verdict-subtext">Proceed only after verifying the payment details.</p>
+              </div>
+            </div>
+
+            <div class="verdict-actions">
+              <button type="button" id="btn-scan-another" class="btn btn-primary btn-sm" data-i18n="result.scanAnother">Scan another</button>
+              <button type="button" id="btn-save-merchant" class="btn btn-secondary btn-sm" data-i18n="result.saveMerchant">Save merchant</button>
+              <button type="button" id="btn-bookmark" class="btn btn-outline btn-sm" aria-pressed="false" data-i18n="result.bookmark">Bookmark</button>
+            </div>
+          </div>
+
+          <div class="result-grid">
+            <!-- Left Column: AI Explanation + Analyzed Fields + Merchant Check -->
+            <div class="result-col">
+              <!-- AI Explanation Card (Task 8) -->
+              <article class="card ai-card">
+                <div class="card-header-row">
+                  <h3 class="card-title">
+                    <span class="spark-icon" aria-hidden="true">✦</span>
+                    <span data-i18n="result.aiTitle">AI Security Explanation</span>
+                  </h3>
+                  <span id="ai-mode-badge" class="mode-badge" data-i18n="ai.offlineMode">On-device AI</span>
+                </div>
+                <p id="ai-explanation-text" class="ai-explanation-text"></p>
+                <p id="ai-url-classification" class="ai-url-classification" hidden></p>
+              </article>
+
+              <!-- Parsed QR Fields (Task 5) -->
+              <article class="card analyzer-card">
+                <div class="card-header-row">
+                  <h3 class="card-title" data-i18n="result.parsedTitle">Decoded Payment Details</h3>
+                </div>
+                <div class="confirm-prompt" role="note">
+                  <strong data-i18n="analyzer.confirmPrompt">Does this match who you are paying?</strong>
+                </div>
+
+                <dl id="parsed-fields-list" class="parsed-fields-grid"></dl>
+
+                <details class="raw-payload-details">
+                  <summary data-i18n="analyzer.rawPayload">View raw decoded QR text</summary>
+                  <code id="raw-payload-code" class="raw-payload-code"></code>
+                </details>
+              </article>
+            </div>
+
+            <!-- Right Column: Risk Signals + Merchant Verification + Recommended Action -->
+            <div class="result-col">
+              <!-- Risk Signals (Task 6) -->
+              <article class="card signals-card">
+                <div class="card-header-row">
+                  <h3 class="card-title" data-i18n="result.signalsTitle">Risk Signals</h3>
+                  <span id="signals-count-badge" class="count-pill">0</span>
+                </div>
+                <ul id="signals-list" class="signals-list"></ul>
+              </article>
+
+              <!-- Merchant Verification (Task 7) -->
+              <article class="card merchant-card">
+                <div class="card-header-row">
+                  <h3 class="card-title" data-i18n="result.merchantTitle">Merchant Reference Check</h3>
+                  <span id="merchant-status-badge" class="verdict-pill">Not found</span>
+                </div>
+                <p id="merchant-check-message" class="merchant-check-message"></p>
+                <p class="dataset-note" data-i18n="merchant.demoNote">
+                  Demo/reference dataset + your on-device saved merchants. Production systems would query official bank or payment-network registries.
+                </p>
+              </article>
+
+              <!-- Recommended Action & Standing Disclaimer (Task 9) -->
+              <article class="card recommendation-card">
+                <h3 class="card-title" data-i18n="result.recommendedTitle">Recommended Action</h3>
+                <p id="recommended-action-text" class="recommended-action-text"></p>
+                <div class="standing-disclaimer" role="note">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                    <line x1="12" y1="9" x2="12" y2="13" />
+                    <line x1="12" y1="17" x2="12.01" y2="17" />
+                  </svg>
+                  <span data-i18n="disclaimer.standing">A valid payment address can still belong to a fraudster. Always confirm the payee name with the merchant.</span>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Task 8 (Part 2): Fraud Awareness Section -->
+    <section id="awareness" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title" data-i18n="awareness.title">Fraud Awareness</h2>
+          <p class="section-subtitle" data-i18n="awareness.subtitle">Learn common QR payment scams so you can spot them before paying</p>
+        </div>
+
+        <div id="awareness-grid" class="awareness-grid"></div>
+      </div>
+    </section>
+
+    <!-- Task 10: Scan History Section -->
+    <section id="history" class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title" data-i18n="history.title">Scan History</h2>
+          <p class="section-subtitle" data-i18n="history.privacyNote">Your scan history never leaves this device.</p>
+        </div>
+
+        <div class="card history-card">
+          <div class="history-toolbar">
+            <div class="history-tabs" role="tablist" aria-label="History views">
+              <button type="button" id="hist-tab-scanned" class="tab-btn active" role="tab" aria-selected="true" data-hist-tab="scanned" data-i18n="history.tabScanned">Scanned</button>
+              <button type="button" id="hist-tab-bookmarked" class="tab-btn" role="tab" aria-selected="false" data-hist-tab="bookmarked" data-i18n="history.tabBookmarked">Bookmarked</button>
+            </div>
+
+            <div class="history-controls">
+              <label for="history-search" class="sr-only" data-i18n="history.searchLabel">Search scan history</label>
+              <input type="search" id="history-search" class="text-input search-input" placeholder="Search payee or ID..." />
+              <button type="button" id="clear-history-btn" class="btn btn-danger-outline btn-sm" data-i18n="history.clearAll">Clear all history</button>
+            </div>
+          </div>
+
+          <div id="history-list" class="history-list"></div>
+
+          <!-- Saved Merchants Sub-panel -->
+          <details class="saved-merchants-details">
+            <summary data-i18n="merchant.savedTitle">Manage your saved merchants (on-device)</summary>
+            <div id="saved-merchants-list" class="saved-merchants-list"></div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Task 12: Impact Section -->
+    <section id="impact" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title" data-i18n="impact.title">Why QR Shield AI Matters</h2>
+          <p class="section-subtitle" data-i18n="impact.subtitle">Built for real-world digital payment safety and everyday accessibility</p>
+        </div>
+
+        <div class="impact-counters">
+          <div class="counter-card">
+            <span id="stat-scans-checked" class="counter-value">0</span>
+            <span class="counter-label" data-i18n="impact.scansChecked">QR scans checked on this device</span>
+          </div>
+          <div class="counter-card counter-warn">
+            <span id="stat-suspicious-flagged" class="counter-value">0</span>
+            <span class="counter-label" data-i18n="impact.suspiciousFlagged">Suspicious QRs flagged</span>
+          </div>
+        </div>
+
+        <div class="impact-grid">
+          <article class="impact-card">
+            <div class="impact-icon" aria-hidden="true">💡</div>
+            <h3 data-i18n="impact.card1Title">Improves awareness of QR fraud</h3>
+            <p data-i18n="impact.card1Desc">Teaches users what to look for — from sticker overlays to fake "receive money" traps.</p>
+          </article>
+          <article class="impact-card">
+            <div class="impact-icon" aria-hidden="true">🛡️</div>
+            <h3 data-i18n="impact.card2Title">Helps identify suspicious QR codes</h3>
+            <p data-i18n="impact.card2Desc">Flags shortened links, high pre-filled amounts, and payee mismatches in seconds.</p>
+          </article>
+          <article class="impact-card">
+            <div class="impact-icon" aria-hidden="true">🤝</div>
+            <h3 data-i18n="impact.card3Title">Encourages safer digital payments</h3>
+            <p data-i18n="impact.card3Desc">Prompts users to verbally confirm the payee name with the merchant before paying.</p>
+          </article>
+          <article class="impact-card">
+            <div class="impact-icon" aria-hidden="true">🌐</div>
+            <h3 data-i18n="impact.card4Title">Accessible QR security for everyone</h3>
+            <p data-i18n="impact.card4Desc">Mobile-first design in plain English and हिंदी with zero sign-up or server tracking.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- About & Honest Limitations / Disclaimer Section -->
+    <section id="about" class="section">
+      <div class="container">
+        <div class="card about-card">
+          <h2 class="section-title" data-i18n="about.title">About &amp; Important Limitations</h2>
+          <div class="about-grid">
+            <div>
+              <h3 class="about-heading" data-i18n="about.honestyTitle">Why we never say "Safe" or "100% Secure"</h3>
+              <p class="about-text" data-i18n="about.honestyText">
+                No automated tool can prove a payment QR is genuine just by reading its pixels. A fraudster can generate a valid UPI QR code pointing to a real bank account they control. QR Shield AI flags visible risk signals and compares payees against reference data, so you can make an informed check before paying.
+              </p>
+            </div>
+            <div>
+              <h3 class="about-heading" data-i18n="about.privacyTitle">Privacy &amp; Demo Data Notice</h3>
+              <p class="about-text" data-i18n="about.privacyText">
+                All QR decoding, rule checks, and history storage happen locally in your browser. Reference merchant matching uses a small built-in demo JSON list plus merchants you save locally. Production deployment would connect to verified bank or payment-network merchant registries.
+              </p>
+            </div>
+          </div>
+          <div class="standing-disclaimer" role="note">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="8" x2="12" y2="12" />
+              <line x1="12" y1="16" x2="12.01" y2="16" />
+            </svg>
+            <span data-i18n="disclaimer.standing">A valid payment address can still belong to a fraudster. Always confirm the payee name with the merchant.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <strong>QR Shield AI</strong> — <span data-i18n="footer.hackathon">AI Innovation Hackathon Project</span>
+      </div>
+      <p class="footer-copy" data-i18n="footer.note">Client-side QR inspection • English &amp; हिंदी • Never stores payment credentials or PINs.</p>
+    </div>
+  </footer>
+
+  <!-- Toast notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- Application Scripts -->
+  <script src="js/i18n.js" defer></script>
+  <script src="js/merchants.js" defer></script>
+  <script src="js/analyzer.js" defer></script>
+  <script src="js/ai-explainer.js" defer></script>
+  <script src="js/history.js" defer></script>
+  <script src="js/scanner.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>
